@@ -1,0 +1,11 @@
+# локальные артефакты Terraform/OpenTofu
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+
+# секреты и локальные переменные
+terraform.tfvars
+*.auto.tfvars
+
+!terraform.tfvars.example

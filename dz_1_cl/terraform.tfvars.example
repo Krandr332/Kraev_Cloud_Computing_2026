@@ -1,0 +1,9 @@
+# Скопируйте в terraform.tfvars и заполните своими значениями.
+# terraform.tfvars содержит секреты (пароль code-server) и НЕ коммитится — см. .gitignore.
+cloud_id             = "<CLOUD_ID>"
+folder_id            = "<FOLDER_ID>"
+zone                 = "ru-central1-a"
+student_prefix       = "kraev"
+service_port         = 8080
+ssh_public_key_path  = "~/.ssh/id_ed25519.pub"
+code_server_password = "<ПАРОЛЬ_CODE_SERVER>"

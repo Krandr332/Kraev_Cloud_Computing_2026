@@ -1,0 +1,9 @@
+# Скопируйте в terraform.tfvars и заполните своими значениями:
+#   cp terraform.tfvars.example terraform.tfvars
+
+cloud_id  = "<ВАШ_CLOUD_ID>"
+folder_id = "<ВАШ_FOLDER_ID>"
+
+# zone           = "ru-central1-a"
+# student_prefix = "kraev"
+# backend_count  = 2

@@ -1,0 +1,25 @@
+#cloud-config
+ssh_pwauth: false
+package_update: true
+packages:
+  - curl
+users:
+  - name: ${vm_user}
+    groups: [sudo]
+    shell: /bin/bash
+    sudo: ["ALL=(ALL) NOPASSWD:ALL"]
+    ssh_authorized_keys:
+      - "${ssh_pub_key}"
+write_files:
+  - path: /home/${vm_user}/.config/code-server/config.yaml
+    permissions: "0600"
+    defer: true
+    owner: ${vm_user}:${vm_user}
+    content: |
+      bind-addr: 0.0.0.0:8080
+      auth: password
+      password: "${code_server_password}"
+      cert: false
+runcmd:
+  - curl -fsSL https://code-server.dev/install.sh | sh
+  - systemctl enable --now code-server@${vm_user}
