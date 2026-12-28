@@ -40,10 +40,7 @@ resource "yandex_compute_instance" "nat" {
   }
 
   metadata = {
-    ssh-keys  = local.ssh_meta
-    user-data = templatefile("${path.module}/templates/nat-userdata.tpl", {
-      private_cidr = local.hw2_private_cidr
-    })
+    ssh-keys = local.ssh_meta
   }
 }
 
@@ -81,12 +78,6 @@ resource "yandex_compute_instance" "nginx" {
 
   metadata = {
     ssh-keys = local.ssh_meta
-    user-data = templatefile("${path.module}/templates/nginx-userdata.tpl", {
-      upstream_servers = join("\n", [
-        for i in range(var.backend_count) :
-        "    server ${yandex_compute_instance.backend[i].network_interface[0].ip_address}:${var.backend_port} max_fails=3 fail_timeout=10s;"
-      ])
-    })
   }
 }
 
@@ -125,10 +116,6 @@ resource "yandex_compute_instance" "backend" {
 
   metadata = {
     ssh-keys = local.ssh_meta
-    user-data = templatefile("${path.module}/templates/backend-userdata.tpl", {
-      app_b64 = base64encode(file("${path.module}/app/logbroker.py"))
-      ch_host = yandex_compute_instance.clickhouse.network_interface[0].ip_address
-    })
   }
 }
 
@@ -165,7 +152,6 @@ resource "yandex_compute_instance" "clickhouse" {
   }
 
   metadata = {
-    ssh-keys  = local.ssh_meta
-    user-data = templatefile("${path.module}/templates/clickhouse-userdata.tpl", {})
+    ssh-keys = local.ssh_meta
   }
 }

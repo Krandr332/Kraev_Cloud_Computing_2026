@@ -1,0 +1,18 @@
+# Заполнить из `tofu output` после apply.
+# Публичные хосты — напрямую, приватные — через ProxyJump (NAT-инстанс).
+
+[nginx]
+nginx ansible_host=<NGINX_PUBLIC_IP> ansible_user=ubuntu
+
+[nat]
+nat ansible_host=<NAT_PUBLIC_IP> ansible_user=ubuntu
+
+[backends]
+be1 ansible_host=<BE1_PRIVATE_IP> ansible_user=ubuntu ansible_ssh_common_args="-o ProxyJump=ubuntu@<NAT_PUBLIC_IP>"
+be2 ansible_host=<BE2_PRIVATE_IP> ansible_user=ubuntu ansible_ssh_common_args="-o ProxyJump=ubuntu@<NAT_PUBLIC_IP>"
+
+[clickhouse]
+ch ansible_host=<CH_PRIVATE_IP> ansible_user=ubuntu ansible_ssh_common_args="-o ProxyJump=ubuntu@<NAT_PUBLIC_IP>"
+
+[all:vars]
+ansible_python_interpreter=/usr/bin/python3

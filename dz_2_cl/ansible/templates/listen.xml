@@ -1,0 +1,10 @@
+<clickhouse>
+    <listen_host>0.0.0.0</listen_host>
+    <users>
+        <default>
+            <networks>
+                <ip>0.0.0.0/0</ip>
+            </networks>
+        </default>
+    </users>
+</clickhouse>

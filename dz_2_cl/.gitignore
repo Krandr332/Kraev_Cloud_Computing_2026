@@ -7,5 +7,7 @@ crash.log
 # секреты и локальные переменные
 terraform.tfvars
 *.auto.tfvars
+ansible/inventory.ini
 
 !terraform.tfvars.example
+!ansible/inventory.ini.example
