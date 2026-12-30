@@ -6,8 +6,8 @@ cd "$(dirname "$0")/.."
 NGINX_IP=$(tofu output -raw nginx_public_ip)
 NAT_IP=$(tofu output -raw nat_public_ip)
 CH_IP=$(tofu output -raw clickhouse_private_ip)
-BE1_IP=$(tofu output -raw backend_private_ips | grep -oE '[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+' | head -1)
-BE2_IP=$(tofu output -raw backend_private_ips | grep -oE '[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+' | sed -n '2p')
+BE1_IP=$(tofu output -json | python3 -c "import sys,json; print(json.load(sys.stdin)['backend_private_ips']['value'][0])")
+BE2_IP=$(tofu output -json | python3 -c "import sys,json; print(json.load(sys.stdin)['backend_private_ips']['value'][1])")
 
 echo "nginx=$NGINX_IP nat=$NAT_IP be1=$BE1_IP be2=$BE2_IP ch=$CH_IP"
 
