@@ -1,8 +1,7 @@
 ---
-# Порядок важен: NAT настраивается первым, иначе приватные узлы
-# не имеют интернета (apt, docker pull и т.д. не пройдут).
+# NAT должен быть первым — без него приватные узлы не видят интернет
 
-# ===== Play 1: NAT-инстанс =====
+# NAT
 - name: Configure NAT
   hosts: nat
   become: true
@@ -36,7 +35,7 @@
       command: netfilter-persistent save
 
 
-# ===== Play 2: NGINX =====
+# NGINX
 - name: Configure NGINX
   hosts: nginx
   become: true
@@ -67,7 +66,7 @@
       command: nginx -t && systemctl restart nginx
 
 
-# ===== Play 3: Backends (Logbroker) =====
+# Backends
 - name: Configure backends
   hosts: backends
   become: true
@@ -123,7 +122,7 @@
         daemon_reload: true
 
 
-# ===== Play 4: ClickHouse =====
+# ClickHouse
 - name: Configure ClickHouse
   hosts: clickhouse
   become: true
@@ -141,18 +140,18 @@
 
     - name: Create data directory
       file:
-        path: "{{ lookup('env', 'HOME') }}/logbroker_clickhouse_database"
+        path: "/home/ubuntu/logbroker_clickhouse_database"
         state: directory
 
     - name: Create config directory
       file:
-        path: "{{ lookup('env', 'HOME') }}/ch-config"
+        path: "/home/ubuntu/ch-config"
         state: directory
 
     - name: Write ClickHouse listen config
       copy:
         src: templates/listen.xml
-        dest: "{{ lookup('env', 'HOME') }}/ch-config/listen.xml"
+        dest: "/home/ubuntu/ch-config/listen.xml"
         mode: "0644"
 
     - name: Run ClickHouse container
@@ -163,15 +162,15 @@
           --ulimit nofile=262144:262144 \
           -e CLICKHOUSE_SKIP_USER_SETUP=1 \
           -p 8123:8123 -p 9000:9000 \
-          --volume "{{ lookup('env', 'HOME') }}/logbroker_clickhouse_database:/var/lib/clickhouse" \
-          --volume "{{ lookup('env', 'HOME') }}/ch-config/listen.xml:/etc/clickhouse-server/config.d/listen.xml" \
+          --volume "/home/ubuntu/logbroker_clickhouse_database:/var/lib/clickhouse" \
+          --volume "/home/ubuntu/ch-config/listen.xml:/etc/clickhouse-server/config.d/listen.xml" \
           clickhouse/clickhouse-server
       register: docker_run
       changed_when: docker_run.rc == 0
 
     - name: Wait for ClickHouse to accept connections
       shell: docker exec clickhouse-server clickhouse-client -q "SELECT 1"
-      registers: ch_check
+      register: ch_check
       retries: 30
       delay: 2
       until: ch_check.rc == 0
