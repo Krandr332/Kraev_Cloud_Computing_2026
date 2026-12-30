@@ -2,15 +2,14 @@
 
 Собрал сервис приёма логов: NGINX-балансировщик с публичным IP, два приватных
 бэкенда (Logbroker), ClickHouse и NAT-инстанс, чтобы приватные узлы выходили
-в интернет. Инфраструктура (сеть, ВМ) — в OpenTofu, конфигурация софта —
-в Ansible. `tofu apply` поднимает голые ВМ, `ansible-playbook` их настраивает.
+в интернет. Вся инфраструктура лежит в OpenTofu — `tofu apply` поднимает,
+`tofu destroy` рвёт.
 
 ## Что просило задание
 - балансировщик + бэкенды + хранилище, всё одной командой Terraform/OpenTofu (+5)
 - приватные узлы без публичного IP, наружу только через балансировщик,
   в сети ровно 2 публичных адреса (+3)
 - лог не теряется при перезапуске бэкенда или базы — персистентный буфер (+2)
-- бонус: конфигурация узлов через Ansible (+3)
 
 ## Схема
 
@@ -38,21 +37,10 @@ preemptible.
 ```bash
 cp terraform.tfvars.example terraform.tfvars   # вписать cloud_id / folder_id
 export YC_TOKEN="$(yc iam create-token)"
+tofu plan
 tofu apply
 tofu output
 ```
-
-Дальше Ansible:
-
-```bash
-cd ansible
-cp inventory.ini.example inventory.ini          # вписать IPs из tofu output
-ansible-playbook playbook.yml
-```
-
-Порядок в плейбуке важен: NAT настраивается первым (Play 1), иначе приватные
-узлы не имеют интернета и apt/docker не работают. Остальные три пley'а
-(nginx, backends, clickhouse) идут после.
 
 ## Как проверял (реальные адреса из моего облака)
 
@@ -94,18 +82,12 @@ ansible-playbook playbook.yml
 - **ClickHouse в докере**: по умолчанию слушает только localhost и для
   удалённых соединений требует пароль. Поставил `listen_host = 0.0.0.0` + свой
   users-конфиг и переменную `CLICKHOUSE_SKIP_USER_SETUP=1`.
-- **Ansible + ProxyJump**: приватные узлы недоступны напрямую, в инвенторе
-  для них прописан `ansible_ssh_common_args="-o ProxyJump=ubuntu@<NAT_IP>"`.
-  Без этого Ansible не может к ним подключиться.
 
 ## Файлы
 
 - `main_network.tf` — сеть, подсети, таблица маршрутов, группы безопасности
 - `main_compute.tf` — 5 ВМ (nginx, N бэкендов, clickhouse, nat)
-- `ansible/playbook.yml` — конфигурация всех узлов (NAT → nginx → backends → CH)
-- `ansible/inventory.ini.example` — шаблон инвенторя
-- `ansible/files/logbroker.py` — приложение (копия app/logbroker.py)
-- `ansible/templates/` — Jinja2-шаблоны (nginx upstream, CH listen.xml)
-- `app/logbroker.py` — исходник приложения с персистентным буфером
+- `templates/*-userdata.tpl` — cloud-init: установка NGINX / Logbroker / ClickHouse
+- `app/logbroker.py` — приложение с персистентным буфером
 
 `*.tfstate` и секреты в репу не попадают (см. `.gitignore`).
